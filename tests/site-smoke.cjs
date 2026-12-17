@@ -18,19 +18,19 @@ const report={routes:[],widths:[320,375,768,1280],checks:[],errors:[]};
   console.log('Starting packaged site tests');
   console.log('Testing public routes; cached upgrades have a separate upgrade-smoke.cjs test.');
   console.log('Service worker checks complete; testing routes');
-  const routes=['/#/','/#/solo','/#/start-here','/#/blog','/#/resources','/#/gallery','/#/dice','/#/scenarios','/#/scenarios/dead-signal','/#/scenarios/the-hunt','/#/ai'];
+  const routes=['/#/','/#/solo','/#/start-here','/#/blog','/#/events','/#/events/a-fragile-peace','/#/events/hive-landia-lockdown','/#/events/wheels-of-fury','/#/events/holiday-skirmish','/#/blog/2027-plans','/#/blog/2026-recap','/#/resources','/#/gallery','/#/dice','/#/scenarios','/#/scenarios/dead-signal','/#/scenarios/the-hunt','/#/ai'];
   for(const width of report.widths){
    await page.setViewportSize({width,height:900});
    for(const route of routes){await page.goto(base+route);await page.locator('h1').waitFor();await page.evaluate(()=>document.fonts.ready);await noOverflow(width+' '+route);if(width===1280)report.routes.push(route)}
   }
-  await page.goto(base+'/#/blog');assert.equal(await page.locator('.article-card').count(),6);
-  for(const id of ['n26-rules-changes','kill-team-to-necromunda','n26-first-impressions','necromunda-roleplay-and-solo']){await page.goto(base+'/#/blog/'+id);await page.locator('.article-body').waitFor();assert.ok(await page.locator('.article-body p').count()>5)}
+  await page.goto(base+'/#/blog');assert.equal(await page.locator('.article-card').count(),8);
+  for(const id of ['2027-plans','2026-recap','n26-rules-changes','kill-team-to-necromunda','n26-first-impressions','necromunda-roleplay-and-solo']){await page.goto(base+'/#/blog/'+id);await page.locator('.article-body').waitFor();assert.ok(await page.locator('.article-body p').count()>5)}
   await page.goto(base+'/#/resources');assert.equal(await page.locator('.resource-card').count(),13);
-  await page.goto(base+'/#/gallery');assert.equal(await page.locator('.photo-card').count(),7);await page.locator('.photo-card img').evaluateAll(xs=>Promise.all(xs.map(x=>x.decode())));await page.locator('.photo-card').first().click();await page.locator('.lightbox-image').evaluate(img=>img.decode());await page.keyboard.press('Escape');
+  await page.goto(base+'/#/gallery');assert.equal(await page.locator('.photo-card').count(),17);await page.locator('.photo-card img').evaluateAll(xs=>Promise.all(xs.map(x=>x.decode())));await page.locator('.photo-card').first().click();await page.locator('.lightbox-image').evaluate(img=>img.decode());await page.keyboard.press('Escape');
   await page.goto(base+'/#/dice');await page.locator('#roll').click();assert.equal(await page.locator('.result-card').count(),1);
   await page.goto(base+'/apps/underhive-dice/');await page.locator('#roll-button').click();assert.equal(await page.locator('.result-card').count(),1);
   console.log('Existing features passed');
-  report.checks.push('Six blog entries with four full articles, 13 resources, seven decoded photos/lightbox and both dice rollers');
+  report.checks.push('Eight blog entries with six full articles, 13 resources, 17 decoded photos/lightbox and both dice rollers');
   await page.goto(base+'/#/solo');await page.getByRole('button',{name:'Read the quick start'}).click();assert.equal(await page.locator('dialog[open]').count(),1);await page.keyboard.press('Escape');assert.equal(await page.locator('dialog[open]').count(),0);
   await page.getByRole('link',{name:'Browse scenarios'}).click();await page.locator('.mission-card').first().waitFor();assert.equal(await page.locator('.mission-card').count(),2);
   await page.getByLabel('Find an encounter').fill('dead');assert.equal(await page.locator('.mission-card').count(),1);await page.getByRole('link',{name:'Read scenario',exact:false}).click();await page.locator('.relay').first().waitFor();assert.equal(await page.locator('.relay').count(),2);assert.ok(!await page.locator('main').innerText().then(x=>x.includes('Relay Gamma')));
