@@ -18,11 +18,17 @@ const report={routes:[],widths:[320,375,768,1280],checks:[],errors:[]};
   console.log('Starting packaged site tests');
   console.log('Testing public routes; cached upgrades have a separate upgrade-smoke.cjs test.');
   console.log('Service worker checks complete; testing routes');
-  const routes=['/#/','/#/solo','/#/start-here','/#/blog','/#/events','/#/events/a-fragile-peace','/#/events/hive-landia-lockdown','/#/events/wheels-of-fury','/#/events/holiday-skirmish','/#/blog/2027-plans','/#/blog/2026-recap','/#/resources','/#/gallery','/#/dice','/#/scenarios','/#/scenarios/dead-signal','/#/scenarios/the-hunt','/#/ai'];
+  const routes=['/#/','/#/solo','/#/start-here','/#/blog','/#/events','/#/events/a-fragile-peace','/#/events/hive-landia-lockdown','/#/events/wheels-of-fury','/#/events/holiday-skirmish','/#/events/critcon-2026','/#/blog/2027-plans','/#/blog/2026-recap','/#/resources','/#/gallery','/#/dice','/#/scenarios','/#/scenarios/dead-signal','/#/scenarios/the-hunt','/#/ai'];
   for(const width of report.widths){
    await page.setViewportSize({width,height:900});
    for(const route of routes){await page.goto(base+route);await page.locator('h1').waitFor();await page.evaluate(()=>document.fonts.ready);await noOverflow(width+' '+route);if(width===1280)report.routes.push(route)}
   }
+  await page.goto(base+'/#/events');
+  await page.click('main a[href="#/events/critcon-2026"]');
+  await page.locator('main figure img').evaluate(img=>img.decode());
+  assert.match(await page.locator('main').innerText(),/Friday, October 23, 2026 · 12 PM–4 PM Pacific/);
+  assert.equal(await page.locator('main a[href*="bestcoastpairings"]').count(),0);
+  assert.equal(await page.locator('main a[href*="cascadiatabletop"]').count(),1);
   await page.goto(base+'/#/blog');assert.equal(await page.locator('.article-card').count(),8);
   for(const id of ['2027-plans','2026-recap','n26-rules-changes','kill-team-to-necromunda','n26-first-impressions','necromunda-roleplay-and-solo']){await page.goto(base+'/#/blog/'+id);await page.locator('.article-body').waitFor();assert.ok(await page.locator('.article-body p').count()>5)}
   await page.goto(base+'/#/resources');assert.equal(await page.locator('.resource-card').count(),13);
